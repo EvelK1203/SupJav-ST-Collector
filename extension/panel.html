@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>SupJav ST Collector</title>
+<style>
+body{background:#101825;color:#e9eef5;max-width:860px;margin:6vh auto;padding:0 24px;font:16px/1.6 system-ui}
+h1{margin:0;font-size:32px}small,a{color:#6de0ca}p{color:#c1ccdf}button{border:0;background:#304159;color:white;border-radius:7px;padding:10px 15px;font:600 14px system-ui;cursor:pointer;margin:3px}
+button:first-of-type{background:#6de0ca;color:#082e30}button:disabled{opacity:.45;cursor:default}
+section{border-top:1px solid #37465c;padding:10px 0;display:grid;grid-template-columns:30px 1fr 1.6fr;align-items:center}
+textarea{box-sizing:border-box;width:100%;background:#192537;border:1px solid #37465c;border-radius:8px;padding:14px;color:#ebf1ff}
+input{accent-color:#6de0ca}#msg{color:#ffd389}#rows{margin:20px 0}a{overflow-wrap:anywhere}
+</style>
+<small>EVELK &nbsp; / &nbsp; FIREFOX</small><h1>SupJav ST Collector</h1>
+<p>Review the current page, then start. Each ST server is checked in turn. One temporary tab opens at a time. Keep this panel open. Only use for material you’re authorized to download.</p>
+<label><input type="checkbox" id="all" checked> Select all</label> &nbsp; <button id="run" disabled>Collect selected</button><button id="stop" disabled>Stop</button><button id="retry" disabled>Retry missed</button>
+<div id="msg" role="status">Reading listing…</div><div id="rows"></div>
+<h3 id="count">Player links</h3>
+<textarea id="out" rows="6" readonly placeholder="Captured links appear here, one per line."></textarea>
+<button id="copy" disabled>Copy for JDownloader 2</button><button id="save" disabled>Save TXT</button>
+<p>For a missed item, open its title and check the ST server, then use Retry missed. The collector does not save your results after you close this panel.</p>
+<script src="panel.js"></script>

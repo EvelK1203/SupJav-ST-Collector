@@ -1,0 +1,8 @@
+{
+ "manifest_version":2,"name":"EvelK • SupJav ST Collector","version":"1.0.0","author":"EvelK",
+ "description":"Collect Streamtape player links on the current SupJav listing for JDownloader 2.",
+ "permissions":["https://supjav.com/*","https://www.supjav.com/*","webNavigation"],
+ "background":{"scripts":["start.js"]},
+ "browser_action":{"default_title":"SupJav ST Collector • scan this listing"},
+ "browser_specific_settings":{"gecko":{"id":"supjav-st-collector@evelk.local"}}
+}
