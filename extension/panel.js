@@ -92,23 +92,38 @@ async function collect(row){
  row.link=row.parts.size===data.count && data.count>0;
  row.status.textContent=(stopped?'Stopped · ':row.link?'Captured · ':reason+' · ')+row.parts.size+' of '+data.count+' direct links';
 }
-async function run(){
+function refresh(){
+ const selected=rows.filter(r=>r.check.checked);
+ const pending=selected.filter(r=>!r.link);
+ const locked=new Set(rows.filter(r=>r.parts.size).map(r=>r.group));
+ for(const r of rows){
+  r.line.hidden=!el('show').checked&&!r.preferred&&!r.check.checked;
+  r.check.disabled=r.link||locked.has(r.group)&&!r.parts.size;
+  if(!r.tried)r.status.textContent=r.check.checked?'Ready':r.zh?'Skipped · Chinese subtitles':r.preferred?'Unchecked':'Skipped · alternate';
+ }
+ el('summary').textContent=selected.length+' selected · '+(rows.length-selected.length)+' skipped';
+ el('all').checked=rows.length>0&&rows.every(r=>r.check.checked===r.preferred);
+ el('run').disabled=!pending.length;
+ el('retry').disabled=!pending.some(r=>r.tried);
+}
+async function run(retry=false){
  stopped=false;
- const queue=rows.filter(r=>r.check.checked&&!r.link);
- el('assist').disabled=true;el('run').disabled=el('retry').disabled=true;el('stop').disabled=false;
+ const queue=rows.filter(r=>r.check.checked&&!r.link&&(!retry||r.tried));
+ el('all').disabled=el('assist').disabled=true;el('run').disabled=el('retry').disabled=true;el('stop').disabled=false;
  for(const r of rows)r.check.disabled=true;
  for(const [i,r] of queue.entries()){
   if(stopped)break;
   el('msg').textContent='Checking '+(i+1)+' of '+queue.length;
-  try{await collect(r)}catch{r.status.textContent='Tab unavailable'}finally{await closeWorker()}
+  r.tried=true;try{await collect(r)}catch{r.status.textContent='Tab unavailable'}finally{await closeWorker()}
   display();await wait(750);
  }
- for(const r of rows)r.check.disabled=!!r.link;
- el('msg').textContent=(stopped?'Stopped. ':'Finished. ')+rows.filter(r=>r.link).length+' of '+rows.length+' complete.';
- el('run').disabled=el('retry').disabled=rows.every(r=>r.link);el('stop').disabled=true;el('assist').disabled=false;
+ const selected=rows.filter(r=>r.check.checked);
+ el('msg').textContent=(stopped?'Stopped. ':'Finished. ')+selected.filter(r=>r.link).length+' of '+selected.length+' selected posts complete.';
+ el('stop').disabled=true;el('all').disabled=el('assist').disabled=false;
+ refresh();
 }
-el('run').onclick=run;
-el('retry').onclick=()=>{for(const r of rows)r.check.checked=!r.link;run()};
+el('run').onclick=()=>run();
+el('retry').onclick=()=>run(true);
 el('stop').onclick=()=>{stopped=true};
 el('copy').onclick=async()=>{
  el('out').select();
@@ -119,13 +134,24 @@ el('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('out').value],{type:'text/plain'}));a.download='SupJav-ST-links.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 browser.tabs.executeScript(source,{file:'list.js'}).then(([items])=>{
- for(const r of items){
-  const line=document.createElement('section'),a=document.createElement('a');
-  r.check=document.createElement('input');r.check.type='checkbox';r.check.checked=true;r.check.ariaLabel=r.code;
-  a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.code;
-  r.status=document.createElement('span');r.status.textContent='Ready';
-  line.append(r.check,a,r.status);el('rows').append(line);r.parts=new Map();rows.push(r);
+ for(const r of rank(items)){
+  const line=document.createElement('section'),a=document.createElement('a'),box=document.createElement('div'),label=document.createElement('small');
+  r.line=line;
+  r.check=document.createElement('input');r.check.type='checkbox';r.check.checked=r.preferred;r.check.ariaLabel=r.code+' '+r.label;
+  r.check.onchange=()=>{
+   if(r.check.checked)for(const other of rows)if(other!==r&&other.group===r.group)other.check.checked=false;
+   refresh();
+  };
+  a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.code;a.title=r.title;
+  label.textContent=r.label+' · #'+r.id;box.append(a,label);
+  r.status=document.createElement('span');
+  line.append(r.check,box,r.status);el('rows').append(line);r.parts=new Map();rows.push(r);
  }
- el('run').disabled=!rows.length;el('msg').textContent=rows.length+' posts found on this page.';
+ refresh();el('msg').textContent=rows.length+' posts found on this page.';
 }).catch(()=>el('msg').textContent='Open a SupJav listing and click the toolbar button again.');
-el('all').onchange=()=>{for(const r of rows)if(!r.check.disabled)r.check.checked=el('all').checked};
+el('all').onchange=()=>{
+ const locked=new Set(rows.filter(r=>r.parts.size).map(r=>r.group));
+ for(const r of rows)if(!locked.has(r.group))r.check.checked=el('all').checked&&r.preferred;
+ refresh();
+};
+el('show').onchange=()=>{for(const r of rows)r.line.hidden=!el('show').checked&&!r.preferred&&!r.check.checked};

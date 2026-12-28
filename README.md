@@ -1,1 +1,1 @@
-# SupJav ST Collector\n\nFirefox extension by EvelK · v1.1.0\n\nCapture matching direct media responses. Adds muted playback, manual assistance and single-post scanning.\n\n[Download v1.1.0](releases/EvelK-SupJav-ST-Collector-Firefox-1.1.0.zip?raw=1)\n
+# SupJav ST Collector\n\nFirefox extension by EvelK · v1.2.0\n\nSelect a preferred edition per movie code on each page, review skipped versions and retry selected misses.\n\n[Download v1.2.0](releases/EvelK-SupJav-ST-Collector-Firefox-1.2.0.zip?raw=1)\n
