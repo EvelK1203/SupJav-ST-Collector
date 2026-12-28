@@ -22,11 +22,11 @@ browser.webNavigation.onBeforeNavigate.addListener(e=>{
 function display(){
  const links=new Map();
  for(const r of rows)for(const hit of r.parts.values())links.set(hit.id,hit.url);
- el('out').value=[...links.values()].join('\n');el('count').textContent=links.size+' unique Streamtape links';
+ el('out').value=[...links.values()].join('\n');el('count').textContent=links.size+' direct media links';
  el('copy').disabled=el('save').disabled=!links.size;
 }
 async function closeWorker(){
- const id=worker;worker=null;current=null;
+ const id=worker;worker=null;current=null;media.clear();errors.clear();
  if(id!=null)await browser.tabs.remove(id).catch(()=>{});
 }
 window.addEventListener('pagehide',closeWorker);
@@ -36,8 +36,12 @@ async function probe(row){
 }
 async function collect(row){
  row.status.textContent='Opening…';
- const tab=await browser.tabs.create({active:false,url:row.url});
+ const assist=el('assist').checked;
+ let reason='';
+ const tab=await browser.tabs.create({active:assist,url:'about:blank'});
  worker=tab.id;
+ await browser.tabs.update(worker,{muted:true});
+ await browser.tabs.update(worker,{url:row.url});
  let data,first=0;
  const end=Date.now()+20000;
  while(!stopped&&Date.now()<end){
@@ -55,7 +59,8 @@ async function collect(row){
   current={skip:new Set([...row.parts.values()].map(h=>h.id))};
   if(i>0)for(const f of data.frames){const h=stream(f);if(h)current.skip.add(h.id)}
   await browser.tabs.executeScript(worker,{code:'window.__evelkPart='+i+';',runAt:'document_start'});
-  const limit=Date.now()+13000;
+  let limit=Date.now()+18000;
+  let waiting=false;
   while(!stopped&&Date.now()<limit){
    const d=await probe(row);
    if(d&&d.count===data.count){
@@ -63,22 +68,34 @@ async function collect(row){
     (d.direct||[]).forEach(inspect);
     d.frames.forEach(inspect);
    }
-   if(!current.hit){
-    const fs=await browser.webNavigation.getAllFrames({tabId:worker})||[];
-    for(const f of fs)if(f.frameId)inspect(f.url);
+   const fs=await browser.webNavigation.getAllFrames({tabId:worker})||[];
+   for(const f of fs)if(f.frameId)inspect(f.url);
+   if(current.hit){
+    const id=current.hit.id;
+    if(!waiting){
+     limit=Date.now()+(assist?60000:16000);
+     waiting=true;
+     row.status.textContent='Waiting for media · part '+(i+1);
+    }
+    if(media.has(id)){row.parts.set(i,media.get(id));display();break}
+    const frame=fs.find(f=>stream(f.url)?.id===id);
+    if(frame)await browser.tabs.executeScript(worker,{file:'play.js',frameId:frame.frameId,runAt:'document_start'}).catch(()=>{});
    }
-   if(current.hit){row.parts.set(i,current.hit);display();break}
-   await wait(350);
+   await wait(450);
   }
+  if(!row.parts.has(i)&&current.hit&&media.has(current.hit.id)){
+   row.parts.set(i,media.get(current.hit.id));display();
+  }
+  if(!row.parts.has(i))reason=current.hit?(errors.get(current.hit.id)||'No media response'):'No ST player';
   current=null;
  }
  row.link=row.parts.size===data.count && data.count>0;
- row.status.textContent=(stopped?'Stopped · ':row.link?'Captured · ':'Retry · ')+row.parts.size+' of '+data.count+' ST links';
+ row.status.textContent=(stopped?'Stopped · ':row.link?'Captured · ':reason+' · ')+row.parts.size+' of '+data.count+' direct links';
 }
 async function run(){
  stopped=false;
  const queue=rows.filter(r=>r.check.checked&&!r.link);
- el('run').disabled=el('retry').disabled=true;el('stop').disabled=false;
+ el('assist').disabled=true;el('run').disabled=el('retry').disabled=true;el('stop').disabled=false;
  for(const r of rows)r.check.disabled=true;
  for(const [i,r] of queue.entries()){
   if(stopped)break;
@@ -88,7 +105,7 @@ async function run(){
  }
  for(const r of rows)r.check.disabled=!!r.link;
  el('msg').textContent=(stopped?'Stopped. ':'Finished. ')+rows.filter(r=>r.link).length+' of '+rows.length+' complete.';
- el('run').disabled=el('retry').disabled=rows.every(r=>r.link);el('stop').disabled=true;
+ el('run').disabled=el('retry').disabled=rows.every(r=>r.link);el('stop').disabled=true;el('assist').disabled=false;
 }
 el('run').onclick=run;
 el('retry').onclick=()=>{for(const r of rows)r.check.checked=!r.link;run()};

@@ -1,8 +1,31 @@
 {
- "manifest_version":2,"name":"EvelK • SupJav ST Collector","version":"1.0.0","author":"EvelK",
- "description":"Collect Streamtape player links on the current SupJav listing for JDownloader 2.",
- "permissions":["https://supjav.com/*","https://www.supjav.com/*","webNavigation"],
- "background":{"scripts":["start.js"]},
- "browser_action":{"default_title":"SupJav ST Collector • scan this listing"},
- "browser_specific_settings":{"gecko":{"id":"supjav-st-collector@evelk.local"}}
+  "manifest_version": 2,
+  "name": "EvelK \u2022 SupJav ST Collector",
+  "version": "1.1.0",
+  "author": "EvelK",
+  "description": "Collect direct Streamtape media URLs observed during SupJav playback.",
+  "permissions": [
+    "https://supjav.com/*",
+    "https://www.supjav.com/*",
+    "webNavigation",
+    "webRequest",
+    "https://*.streamtape.com/*",
+    "https://*.streamtape.to/*",
+    "https://*.streamtape.net/*",
+    "https://*.streamtape.cc/*",
+    "https://*.tapecontent.net/*"
+  ],
+  "background": {
+    "scripts": [
+      "start.js"
+    ]
+  },
+  "browser_action": {
+    "default_title": "SupJav ST Collector \u2022 scan this listing"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "supjav-st-collector@evelk.local"
+    }
+  }
 }

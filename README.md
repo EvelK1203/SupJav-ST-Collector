@@ -1,1 +1,1 @@
-# SupJav ST Collector\n\nFirefox extension by EvelK · v1.0.0\n\nOriginal ST player URL collector with multipart support. These embed links may fail in JDownloader 2.\n\n[Download v1.0.0](releases/EvelK-SupJav-ST-Collector-Firefox-1.0.0.zip?raw=1)\n
+# SupJav ST Collector\n\nFirefox extension by EvelK · v1.1.0\n\nCapture matching direct media responses. Adds muted playback, manual assistance and single-post scanning.\n\n[Download v1.1.0](releases/EvelK-SupJav-ST-Collector-Firefox-1.1.0.zip?raw=1)\n

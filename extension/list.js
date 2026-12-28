@@ -1,4 +1,6 @@
 (()=>{
+ const post=location.pathname.match(/\/(\d+)\.html\/?$/)?.[1];
+ if(post)return [{id:post,url:location.origin+location.pathname,code:document.title.slice(0,48)||post}];
  const found=new Map();
  const cards=document.querySelectorAll('.post a[href],article a[href]');
  for(const a of cards.length?cards:document.links){

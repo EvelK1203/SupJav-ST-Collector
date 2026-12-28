@@ -8,11 +8,12 @@ textarea{box-sizing:border-box;width:100%;background:#192537;border:1px solid #3
 input{accent-color:#6de0ca}#msg{color:#ffd389}#rows{margin:20px 0}a{overflow-wrap:anywhere}
 </style>
 <small>EVELK &nbsp; / &nbsp; FIREFOX</small><h1>SupJav ST Collector</h1>
-<p>Review the current page, then start. Each ST server is checked in turn. One temporary tab opens at a time. Keep this panel open. Only use for material you’re authorized to download.</p>
+<p>Version 1.1.0 · Keep this panel open. Each temporary tab tries muted playback. Copy direct links promptly as they may expire. Only use for material you’re authorized to download.</p>
+<p><label><input type="checkbox" id="assist"> Show each video tab so I can press Play (60 seconds per part)</label></p>
 <label><input type="checkbox" id="all" checked> Select all</label> &nbsp; <button id="run" disabled>Collect selected</button><button id="stop" disabled>Stop</button><button id="retry" disabled>Retry missed</button>
 <div id="msg" role="status">Reading listing…</div><div id="rows"></div>
-<h3 id="count">Player links</h3>
-<textarea id="out" rows="6" readonly placeholder="Captured links appear here, one per line."></textarea>
+<h3 id="count">Direct media links</h3>
+<textarea id="out" rows="6" readonly placeholder="Direct tapecontent.net links appear here, one per line."></textarea>
 <button id="copy" disabled>Copy for JDownloader 2</button><button id="save" disabled>Save TXT</button>
-<p>For a missed item, open its title and check the ST server, then use Retry missed. The collector does not save your results after you close this panel.</p>
-<script src="panel.js"></script>
+<p>If playback needs a click, enable Show each video tab and choose Retry missed. Return to this panel to stop. The collector does not save your results after you close this panel.</p>
+<script src="panel.js"></script><script src="capture.js"></script>
